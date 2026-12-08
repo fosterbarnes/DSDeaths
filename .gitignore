@@ -210,3 +210,13 @@ FakesAssemblies/
 GeneratedArtifacts/
 _Pvt_Extensions/
 ModelManifest.xml
+
+# Local agent notes
+/AGENTS.md
+/buildNotes.md
+/buildNotes.archive*.md
+/buildNotes.txt
+/IMPORT.md
+/SCRIPTS.md
+/DEPENDENCIES.md
+/.config/
