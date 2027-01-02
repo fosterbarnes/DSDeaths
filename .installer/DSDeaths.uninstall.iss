@@ -2,10 +2,32 @@
 var
   RemoveLogsAndSettings: Boolean;
 
+// Windows can't delete a program while it runs. Uninstalling would leave it behind with no way to remove it.
+function IsAppRunning(): Boolean;
+var
+  Exe: TFileStream;
+begin
+  Result := False;
+  if not FileExists(ExpandConstant('{app}\{#ExeName}')) then
+    Exit;
+  try
+    Exe := TFileStream.Create(ExpandConstant('{app}\{#ExeName}'), fmOpenReadWrite);
+    Exe.Free;
+  except
+    Result := True;
+  end;
+end;
+
 function InitializeUninstall(): Boolean;
 var
   AppDir: String;
 begin
+  Result := True;
+  while Result and IsAppRunning() do
+    Result := SuppressibleMsgBox('{#AppName} is still running. Close it, then click OK.', mbError, MB_OKCANCEL, IDCANCEL) = IDOK;
+  if not Result then
+    Exit;
+
   RemoveLogsAndSettings := False;
   AppDir := ExpandConstant('{app}');
 
@@ -15,8 +37,6 @@ begin
       AppDir + #13#10 + #13#10 +
       'This cannot be undone.',
       mbConfirmation, MB_YESNO) = IDYES;
-
-  Result := True;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
